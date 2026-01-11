@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Click Love - Ware Horse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root { --main: #e67e22; --dark: #1e1e26; --bg: #0f0f12; --glow: rgba(230, 126, 34, 0.3); }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Prompt', sans-serif; background: var(--bg); color: #fff; }
+
+        /* --- Phase 0: Activation Screen --- */
+        #start-screen { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; background: var(--bg); position: fixed; width: 100%; z-index: 999; }
+        .start-btn { background: var(--main); color: white; border: none; padding: 20px 40px; border-radius: 50px; font-weight: 600; cursor: pointer; font-size: 1.2rem; box-shadow: 0 10px 30px var(--glow); transition: 0.3s; }
+        .start-btn:hover { transform: scale(1.1); }
+
+        /* --- Phase 1: Click Love Monitor --- */
+        #monitor { display: none; flex-direction: column; justify-content: center; align-items: center; height: 100vh; text-align: center; transition: 0.8s; }
+        .project-title { font-size: 1.2rem; letter-spacing: 5px; color: var(--main); margin-bottom: 20px; font-weight: bold; }
+        .cargo-box { width: 300px; height: 150px; border: 2px dashed #444; border-radius: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
+        #progress-fill { position: absolute; bottom: 0; left: 0; width: 100%; height: 0%; background: rgba(230, 126, 34, 0.2); transition: height 0.3s; }
+        .loading-text { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #888; z-index: 1; }
+        #error-msg { color: #ff4d4d; font-weight: 600; margin-top: 20px; display: none; animation: blink 0.5s infinite; }
+
+        /* --- Phase 2: Warehouse Floor --- */
+        #warehouse-floor { display: none; width: 100vw; height: 100vh; background: radial-gradient(circle at center, #2c2c34 0%, #0f0f12 100%); position: relative; overflow: hidden; }
+        .grid { position: absolute; width: 200%; height: 200%; background-image: linear-gradient(rgba(230, 126, 34, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(230, 126, 34, 0.1) 1px, transparent 1px); background-size: 60px 60px; transform: perspective(600px) rotateX(55deg); top: -40%; left: -50%; z-index: 0; }
+        .wish-box-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); cursor: pointer; text-align: center; z-index: 10; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .wish-box-icon:hover { transform: translate(-50%, -58%) scale(1.1); }
+        .wish-box-icon span { font-size: 100px; filter: drop-shadow(0 0 30px var(--glow)); }
+        .wish-box-icon p { background: var(--main); padding: 10px 25px; border-radius: 30px; font-weight: 600; margin-top: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.4); }
+
+        /* --- Modal --- */
+        #wish-modal { display: none; position: fixed; z-index: 100; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 340px; background: #fff; color: #333; border-radius: 20px; flex-direction: column; overflow: hidden; box-shadow: 0 40px 100px rgba(0,0,0,0.8); }
+        .modal-header { background: var(--main); color: white; padding: 18px; text-align: center; font-weight: bold; }
+        .modal-body { padding: 30px; }
+        textarea { width: 100%; height: 140px; border: 2px solid #f0f0f0; border-radius: 12px; padding: 15px; box-sizing: border-box; resize: none; font-family: 'Prompt', sans-serif; font-size: 1rem; outline: none; background: #f9f9f9; }
+        .send-btn { width: 100%; background: #06c755; color: white; border: none; padding: 16px; border-radius: 12px; margin-top: 20px; cursor: pointer; font-weight: 600; }
+
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="start-screen">
+        <div class="project-title" style="margin-bottom: 40px;">PROJECT: CLICK LOVE</div>
+        <button class="start-btn" onclick="initProject()">ACTIVATE CLICK LOVE</button>
+    </div>
+
+    <div id="monitor">
+        <div class="project-title">CLICK LOVE MONITORING</div>
+        <div class="cargo-box">
+            <div id="progress-fill"></div>
+            <div id="status-text" class="loading-text">OFFLINE</div>
+        </div>
+        <div id="error-msg">⚠️ SYSTEM OVERLOAD: ถูหน้าจอเพื่อระบายอากาศ!</div>
+    </div>
+
+    <div id="warehouse-floor">
+        <div class="grid"></div>
+        <div class="wish-box-icon" onclick="openWish()">
+            <span>📦</span>
+            <p>กล่องความฝันก่อนปี 2027 จะมาถึง</p>
+        </div>
+    </div>
+
+    <div id="wish-modal">
+        <div class="modal-header">CLICK LOVE: LOGISTICS</div>
+        <div class="modal-body">
+            <p style="font-size: 0.9rem; margin-bottom: 15px; color: #666;">บันทึกความฝันของเราใน Click Love...</p>
+            <textarea id="wish-input" placeholder="เราจะทำอะไรด้วยกันบ้างก่อนปี 2027?"></textarea>
+            <button class="send-btn" onclick="shipIt()">SHIP TO LINE</button>
+        </div>
+    </div>
+
+    <audio id="snd-error" src="error.mp3"></audio>
+    <audio id="snd-ready" src="ready.mp3"></audio>
+    <audio id="snd-click" src="click.mp3"></audio>
+    <audio id="snd-ship" src="ship.mp3"></audio>
+
+    <script>
+        let load = 0;
+        let isBroken = false;
+        let coolCount = 0;
+        const fill = document.getElementById('progress-fill');
+        const status = document.getElementById('status-text');
+        const error = document.getElementById('error-msg');
+
+        function initProject() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('monitor').style.display = 'flex';
+            startLoading();
+        }
+
+        function startLoading() {
+            const loading = setInterval(() => {
+                if (!isBroken) {
+                    load += 1;
+                    fill.style.height = load + '%';
+                    status.innerText = `SCANNING SYSTEM... ${load}%`;
+
+                    if (load >= 75) {
+                        clearInterval(loading);
+                        isBroken = true;
+                        error.style.display = 'block';
+                        status.innerText = "OVERHEATED!";
+                        
+                        const sError = document.getElementById('snd-error');
+                        sError.volume = 0.2; // เสียงเบา 20%
+                        sError.loop = true;
+                        try { sError.play(); } catch(e) {}
+                        
+                        window.addEventListener('mousemove', coolDown);
+                        window.addEventListener('touchmove', coolDown, {passive: false});
+                    }
+                }
+            }, 80);
+        }
+
+        function coolDown() {
+            if (isBroken) {
+                coolCount += 1.2;
+                let currentLoad = 75 + (coolCount / 100 * 25);
+                fill.style.height = currentLoad + '%';
+                
+                if (coolCount >= 100) {
+                    isBroken = false;
+                    const sError = document.getElementById('snd-error');
+                    sError.pause();
+                    sError.currentTime = 0;
+
+                    error.style.display = 'none';
+                    status.innerText = "CLICK LOVE READY!";
+                    status.style.color = "#06c755";
+                    
+                    try { document.getElementById('snd-ready').play(); } catch(e) {}
+                    setTimeout(entryWarehouse, 1200);
+                }
+            }
+        }
+
+        function entryWarehouse() {
+            document.getElementById('monitor').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('monitor').style.display = 'none';
+                document.getElementById('warehouse-floor').style.display = 'block';
+            }, 800);
+        }
+
+        function openWish() {
+            try { document.getElementById('snd-click').play(); } catch(e) {}
+            document.getElementById('wish-modal').style.display = 'flex';
+        }
+
+        function shipIt() {
+            const msg = document.getElementById('wish-input').value;
+            if(!msg || msg.trim() === "") return alert("พิมพ์ความฝันใน Click Love หน่อยบอส!");
+            
+            try { document.getElementById('snd-ship').play(); } catch(e) {}
+            
+            setTimeout(() => {
+                const line = `https://line.me/R/msg/text/?📦 [Click Love 2027] ความฝันที่ส่งถึงคุณ: ${encodeURIComponent(msg)}`;
+                window.open(line, '_blank');
+            }, 500);
+        }
+    </script>
+</body>
+</html>
